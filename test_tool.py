@@ -1,7 +1,12 @@
+import unittest
 from pr_screenshot_alt_auditor import audit_text
 
-def test_finds_bad_alt():
-    r=audit_text('![screenshot](a.png)\n![Login dialog with error](b.png)\n<img src="c.png">')
-    assert r['images_checked']==3
-    assert len(r['findings'])==2
-    assert not r['passed']
+class ScreenshotAltAuditorTests(unittest.TestCase):
+    def test_finds_bad_alt(self):
+        r=audit_text('![screenshot](a.png)\n![Login dialog with error](b.png)\n<img src="c.png">')
+        self.assertEqual(r['images_checked'], 3)
+        self.assertEqual(len(r['findings']), 2)
+        self.assertFalse(r['passed'])
+
+if __name__ == '__main__':
+    unittest.main()
