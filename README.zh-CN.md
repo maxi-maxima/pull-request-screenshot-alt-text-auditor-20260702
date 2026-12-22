@@ -25,10 +25,30 @@ python pr_screenshot_alt_auditor.py --help
 python pr_screenshot_alt_auditor.py examples/pr.md --json
 ```
 
-示例输出：
+第一张图片只写了“screenshot”，报告会标出它的起始行。
 ```json
-{"examples/pr.md": {"images_checked": 2, "passed": false}}
+{
+  "examples/pr.md": {
+    "images_checked": 2,
+    "findings": [
+      {"line": 1, "type": "markdown", "src": "after.png", "problem": "missing_or_vague_alt_text"}
+    ],
+    "passed": false
+  }
+}
 ```
+
+## 在 CI 中使用
+
+文本模式下，任一文件有问题就返回退出码 1。`--json` 默认在扫描完成时返回 0。加上 `--fail-on-findings` 可以保留 JSON 报告，同时让 CI 在发现问题时失败。
+
+```bash
+python pr_screenshot_alt_auditor.py examples/pr.md --json --fail-on-findings
+```
+
+工具检查行内 Markdown 图片和 HTML `<img>` 标签，支持跨行标签。HTML 图片只读取实际的 `alt` 属性。空白说明和 `image`、`screenshot`、`screen shot` 都会被标记，匹配时忽略大小写。
+
+工具会跳过 HTML 注释、单行反引号代码和顶层围栏代码块。引用式图片和深层嵌套的 Markdown 仍需人工核对。
 
 ## 自检
 ```bash

@@ -25,10 +25,30 @@ Command:
 python pr_screenshot_alt_auditor.py examples/pr.md --json
 ```
 
-Example output:
+The first image has a generic label. The report points to its opening line.
 ```json
-{"examples/pr.md": {"images_checked": 2, "passed": false}}
+{
+  "examples/pr.md": {
+    "images_checked": 2,
+    "findings": [
+      {"line": 1, "type": "markdown", "src": "after.png", "problem": "missing_or_vague_alt_text"}
+    ],
+    "passed": false
+  }
+}
 ```
+
+## Using the report in CI
+
+Text mode exits 1 if any file has findings. By default, `--json` writes the report and exits 0 on a completed scan. Add `--fail-on-findings` to keep the JSON and fail the build on findings.
+
+```bash
+python pr_screenshot_alt_auditor.py examples/pr.md --json --fail-on-findings
+```
+
+The scanner checks inline Markdown images and HTML `<img>` tags, including multiline tags. Only the actual `alt` attribute supplies the HTML description. Empty labels, `image`, `screenshot` and `screen shot` are flagged regardless of case.
+
+HTML comments, single-line backtick spans and top-level fenced code blocks are skipped. Check reference-style images and deeply nested Markdown manually.
 
 ## Self-check
 ```bash
